@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boxwell after dark</title>
+<meta name="description" content="A demo dealership website: fly over the lot at dusk, meet the cars, race them, add upgrades and see the monthly payment.">
+<link rel="stylesheet" href="css/site.css"></head><body>
+<a class="skip" href="#cars">Skip to the cars</a>
+<header id="bar"><a class="logo" href="#top" data-go="0">Box<b>well</b></a>
+<nav><a href="#match">Find a car</a><a href="#race">Drag race</a><a href="#upgrades">Upgrades</a><a href="#cars">Cars</a></nav>
+<button class="pill" data-drive>Book a drive</button></header>
+
+<div id="track"><section id="stage"><canvas id="c" role="img" aria-label="A car lot at dusk seen from the air. As you scroll the view drops over the road to a white sedan, follows it past the building, then visits a minivan and a pickup, with a look inside each."></canvas><div class="shade"></div>
+<ol id="rail" aria-label="Film chapters"></ol>
+<div class="cap" data-at="-1 -.5 .05 .085"><p class="eye" id="hero-eye"></p><h1>Lights on.<br>Keys out.</h1><p>Scroll to drop in. The price is on every car.</p><button id="play"><i></i><span>Play the film</span></button></div>
+<div class="cap low" data-at=".165 .19 .21 .225"><p class="eye">You made it</p><h2>Now meet<br>the three.</h2><p>Inside and out. Keep scrolling.</p></div>
+<div id="film-cards"></div>
+</section></div>
+
+<main>
+<section id="match" class="tool"><p class="eye">Find a car</p><h2>Set three dials.<br>We’ll raise the door.</h2>
+<div class="pair"><div class="dials"><div id="dials"></div><button class="go" id="lift">Raise the door</button></div>
+<div id="bay" aria-live="polite"><div id="found"></div><div id="door" aria-hidden="true"><div id="lamps"><i></i><i></i><i></i></div><span>Bay 1</span></div></div></div></section>
+
+<section id="race" class="tool"><p class="eye">Drag race</p><h2>Line them up.<br>Let them go.</h2><p class="lead">A quarter mile, from each car’s own times. Hitch up a trailer and see what changes.</p>
+<form id="rf"><label>Lane 1<select id="r1"></select></label><label>Lane 2<select id="r2"></select></label><label class="chk"><input type="checkbox" id="tow"><span>3,000 lb trailer</span></label><button class="go" id="rgo">Race</button></form>
+<div class="clock"><span id="tree"><i></i><i></i><i></i></span><output id="rt">0.00 s</output><b id="rw" role="status"></b></div>
+<div class="lane" id="l1"><div class="run"><img alt=""></div><span></span></div><div class="lane" id="l2"><div class="run"><img alt=""></div><span></span></div>
+<div class="facts"><p id="f1"></p><p id="f2"></p></div></section>
+
+<section id="upgrades" class="tool wide"><p class="eye">Upgrades</p><h2>Make it yours<br>before you drive it.</h2><p class="lead" id="u-lead"></p>
+<div class="build"><div class="ride"><label>Car<select id="u-car"></select></label><img id="u-pic" alt=""><dl id="u-sum"></dl><button class="go" id="u-go">Ask for this build</button><p class="fine">All optional. Fitted before you collect the car.</p></div>
+<div id="u-list"></div></div></section>
+
+<section id="pay" class="tool"><p class="eye">Payments</p><h2>What it costs a month,<br>with everything in.</h2>
+<div class="pair even"><div class="panel"><label>Car<select id="p-car"></select></label>
+<label class="rng"><span>Down payment<output id="p-downl"></output></span><input type="range" id="p-down" min="0" step="500"></label>
+<fieldset><legend>Term</legend><div class="opts" id="p-term"></div></fieldset>
+<label class="rng"><span>Sample APR<output id="p-aprl"></output></span><input type="range" id="p-apr" min="2.9" max="17.9" step=".1"></label><p class="mono" id="p-fine"></p></div>
+<form class="panel hot" id="pf"><p class="eye">Estimated payment</p><div class="sum"><b id="p-mo"></b><span>/mo</span></div><label>Name<input id="p-name" autocomplete="name" required></label><label>Phone<input id="p-phone" inputmode="tel" autocomplete="tel" placeholder="(555) 000-0000" required></label><button class="go">Ask for this payment</button></form></div>
+<p class="fine">An estimate from sample rates, not an offer of credit.</p></section>
+
+<section id="cars" class="tool wide"><p class="eye">All cars</p><div class="head"><h2>Still on the lot.</h2><p id="count" role="status"></p></div>
+<form id="filters" onsubmit="return false"><div class="opts" id="body" role="group" aria-label="Body style"></div>
+<label>Fuel<select id="fuel"><option value="">Any</option><option>Gas</option><option>Hybrid</option></select></label>
+<label>Sort by<select id="sort"><option value="new">Newest</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="miles">Fewest miles</option></select></label>
+<label class="rng"><span>Budget<output id="maxl"></output></span><input type="range" id="max" step="1000"></label>
+<label class="chk"><input type="checkbox" id="saved"><span>Saved only</span></label></form>
+<div id="grid"></div></section>
+
+<section id="trade" class="tool"><p class="eye">Trade in</p><h2>Bring your old one.</h2>
+<form id="tf" class="panel"><label>Type<select id="t-body"><option value="30000">Sedan or hatchback</option><option value="41000" selected>SUV</option><option value="46000">Pickup</option><option value="37000">Van</option></select></label>
+<label>Year<select id="t-year"></select></label><label>Miles<input id="t-miles" inputmode="numeric" value="61,000" autocomplete="off"></label>
+<label>Condition<select id="t-cond"><option value="1.06">Like new</option><option value="1" selected>Good</option><option value=".86">Some wear</option><option value=".62">Needs work</option></select></label>
+<output id="t-out" for="t-body t-year t-miles t-cond"></output><div class="row"><button class="go" id="t-use">Take it off my payments</button><button class="ghost" type="button" id="t-send">Ask for a firm offer</button></div></form></section>
+
+<section id="visit" class="tool"><p class="eye">Visit</p><h2>Come and kick a tire.</h2>
+<div class="pair even"><div><p id="open"></p><address id="addr"></address><table id="hours"><caption>Opening hours</caption><tbody></tbody></table></div>
+<form id="qf" class="panel"><label>Your question<textarea id="q-text" rows="3" required></textarea></label><div class="two"><label>Name<input id="q-name" autocomplete="name" required></label><label>Phone or email<input id="q-contact" required></label></div><button class="go">Send question</button><p class="fine">Demo: it goes to the owner view in this browser, nowhere else.</p></form></div></section>
+</main>
+<footer><span class="logo">Box<b>well</b></span><p>Demo website. The dealership, prices, mileage and people are made up. Not affiliated with Honda, Ford or Toyota.</p><button id="owner">Owner sign-in</button></footer>
+
+<dialog id="detail" aria-label="Car details"></dialog>
+<dialog id="drive" class="side" aria-label="Book a test drive"><button class="x" data-close aria-label="Close">×</button>
+<form id="df" autocomplete="off"><h2>Book a drive</h2><label>Car<select id="d-car"></select></label><img id="d-pic" alt="">
+<fieldset><legend>Day</legend><div class="opts" id="d-days"></div></fieldset><fieldset><legend>Time</legend><div class="opts" id="d-hours"></div></fieldset>
+<div class="two"><label>Name<input id="d-name"></label><label>Phone<input id="d-phone" inputmode="tel" placeholder="(555) 000-0000"></label></div>
+<p id="d-ups" class="mono"></p><p class="err" id="d-err" role="alert"></p><button class="go">Book the drive</button><p class="fine"></p></form>
+<div id="d-done" hidden></div></dialog>
+<div id="toast" role="status"></div>
+
+<div id="own" hidden>
+<form id="login"><span class="logo">Box<b>well</b></span><h2>Owner sign-in</h2><p>Demo: any name and password work.</p><label>Username<input id="l-user" autocomplete="off"></label><label>Password<input id="l-pass" type="password" autocomplete="off"></label><button class="go">Sign in</button><button type="button" class="ghost" data-exit>Back to the site</button></form>
+<div id="dash" hidden><aside><span class="logo">Box<b>well</b></span><div id="views"></div><button class="ghost" id="reset">Reset demo data</button><button class="ghost" data-exit>Back to the site</button></aside>
+<div id="desk"><div class="head"><h2 id="o-title"></h2><input id="o-search" type="search" placeholder="Search" aria-label="Search"></div><div id="stats"></div><div id="o-body"></div></div></div>
+</div>
+<dialog id="lead" class="side" aria-label="Lead"></dialog>
+<script src="js/data.js"></script><script src="js/shop.js"></script><script src="js/film.js"></script><script src="js/tools.js"></script><script src="js/owner.js"></script>
+</body></html>
