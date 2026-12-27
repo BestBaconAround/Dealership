@@ -2,6 +2,8 @@
 
 A scroll-driven car detailing site. Open `index.html` to run it. Keep the `img/` folder beside it.
 
+Looking for the car dealership version? It is in [`dealership/`](dealership/).
+
 - Scroll to wash, inspect, polish and pick up the car.
 - **Book a detail** takes a booking. **Owner** opens the leads dashboard, and any username and password work.
 - It is a front-end demo. Bookings are saved only in the visitor's own browser, and no texts or emails are sent.
