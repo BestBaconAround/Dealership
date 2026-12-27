@@ -16,9 +16,8 @@ def mat(name,base=(0,0,0),rough=.5,metal=0,coat=0,emit=None,es=0,spec=.5,trans=0
 def B(m): return m.node_tree.nodes['Principled BSDF']
 car=None   # the car being built; helpers attach to it unless told otherwise
 OWN='own'
-PAINTS={k:mat('paint-'+k,c,r,m,1) for k,c,r,m in (
-    ('obsidian',(.0025,.0025,.003),.10,0),('chalk',(.60,.585,.54),.32,0),('forest',(.010,.076,.041),.22,.2),('sand',(.36,.255,.145),.34,0),
-    ('ember',(.42,.060,.010),.24,.15),('slate',(.045,.090,.135),.26,.25),('oxide',(.17,.008,.008),.22,.15),('steel',(.20,.21,.22),.28,.55))}
+WHITE=mat('white',(.72,.72,.71),.22,0,1); RED=mat('red',(.27,.008,.010),.22,.25,1); SILVER=mat('silver',(.42,.44,.46),.26,.55,1)
+ALLOY=mat('alloy',(.45,.46,.48),.22,.85,.6); HOUSING=mat('housing',(.30,.31,.33),.14,.6,1); SLATE=mat('oval',(.01,.03,.12),.2,0,1)
 GLASS=mat('glass',(.004,.005,.006),.015,0,1,spec=.8)
 TRIM=mat('trim',(.012,.012,.013),.42)
 BLACK=mat('black',(.002,.002,.002),.8)
@@ -28,7 +27,7 @@ STEEL=mat('steel',(.2,.2,.2),.35,1)
 CHR=mat('chr',(.5,.5,.52),.12,1)
 LED=mat('led',(1,1,1),.4,emit=(1,.97,.93),es=14)
 LENS=mat('lens',(.02,.02,.025),.06,0,1)
-TAIL=mat('tail',(.25,.004,.004),.12,0,1,emit=(1,.03,.02),es=1.2)
+TAIL=mat('tail',(.32,.004,.004),.12,0,1,emit=(1,.004,.002),es=.35); BRIGHT=mat('bright',(.62,.63,.65),.24,.55,.8); AMBER=mat('amber',(.55,.15,.01),.15,0,1)
 AMB=mat('amb',(.12,.11,.1),.1,.3,1)
 # ---------- mesh helpers ----------
 def obj(name,bm,m,par=OWN,bev=0,seg=3,smooth=True,ang=35):
@@ -76,173 +75,6 @@ def cut(o,c):
     # booleans before bevel
     i=o.modifiers.find('b')
     #bevel stays first so clamped overlaps do not flatten it
-# ---------- car (front = -Y, visible side = +X) ----------
-# body: 'suv' five-door, 'short' three-door, 'truck' double-cab pickup
-def make_car(name,body='suv',paint='obsidian',rack=False):
-    global car
-    root=car=bpy.data.objects.new(name,None); COL.objects.link(root); PAINT=PAINTS[paint]
-    D={'suv':0,'short':-.52,'truck':.55}[body]                 # rear overhang and axle shift
-    CR={'suv':2.17,'short':1.65,'truck':1.42}[body]            # where the cabin ends
-    AX=(-1.42,1.43+D); WR=.405
-    def cyl(y,r,x0,x1): return lathe('c',[(r,x0),(r,x1)],BLACK,loc=(0,y,.0+WR),n=64)
-    def mk_cut(o,r):
-        for y in AX: cut(o,cyl(y,r,-1.2,1.2))
-    W=.87
-    tub=prism('tub',[(-2.08,.56),(-2.10,1.10),(-2.04,1.155),(-.70,1.205),(2.16+D,1.205),(2.20+D,.58)],-W,W,PAINT,bev=.022,seg=4); mk_cut(tub,.50)
-    box('under',-.80,.80,-2.0,2.1+D,.36,.60,BLACK); 
-    # wheel-well liners dark
-    # hood: raised centre with creases
-    hexa('hood',[(-.60,-2.09,1.10),(.60,-2.09,1.10),(.66,-.66,1.16),(-.66,-.66,1.16),(-.56,-2.07,1.195),(.56,-2.07,1.195),(.61,-.68,1.262),(-.61,-.68,1.262)],PAINT,bev=.026,seg=5)
-    hexa('hoodc',[(-.30,-1.98,1.18),(.30,-1.98,1.18),(.40,-.70,1.24),(-.40,-.70,1.24),(-.27,-1.95,1.212),(.27,-1.95,1.212),(.36,-.72,1.280),(-.36,-.72,1.280)],PAINT,bev=.012,seg=4)
-    box('cowl',-.70,.70,-.72,-.60,1.2,1.262,TRIM,bev=.01)
-    # greenhouse
-    zb,zt=1.20,1.90
-    def gx(z): return .845-(z-zb)/(zt-zb)*.095
-    def yf(z): return -.64+(z-zb)/(zt-zb)*.40
-    def yr(z): return CR-(z-zb)/(zt-zb)*.06
-    hexa('cab',[(-gx(zb),yf(zb),zb),(gx(zb),yf(zb),zb),(gx(zb),yr(zb),zb),(-gx(zb),yr(zb),zb),(-gx(zt),yf(zt),zt),(gx(zt),yf(zt),zt),(gx(zt),yr(zt),zt),(-gx(zt),yr(zt),zt)],PAINT,bev=.03,seg=4)
-    hexa('roof',[(-.775,-.275,1.885),(.775,-.275,1.885),(.775,CR-.04,1.885),(-.775,CR-.04,1.885),(-.72,-.20,1.955),(.72,-.20,1.955),(.72,CR-.09,1.965),(-.72,CR-.09,1.965)],PAINT,bev=.024,seg=4)
-    for s in (-1,1):
-        box('gut',s*.765-.018,s*.765+.018,-.27,CR-.04,1.872,1.893,PAINT,bev=.006)
-    def panel(name,c4,n,off,th,m,bev=.02):
-        n=Vector(n).normalized(); a=[Vector(p)+n*off for p in c4]; b=[p+n*th for p in a]
-        # rounded corners through bevelled vertical edges
-        return hexa(name,[*a,*b],m,bev=bev,seg=5)
-    def ws(x,z): return (x*(gx(z)-.0),yf(z),z)
-    nws=(0,-(zt-zb),.40)
-    panel('wsr',[ws(-.95,1.262),ws(.95,1.262),ws(.93,1.872),ws(-.93,1.872)],nws,-.012,.016,BLACK)
-    panel('ws',[ws(-.90,1.29),ws(.90,1.29),ws(.885,1.845),ws(-.885,1.845)],nws,.0,.009,GLASS,bev=.004)
-    def side(s,y,z): return (s*gx(z),y,z)
-    nsd=lambda s:(s*(zt-zb),0,.095)
-    for s in (-1,1):
-        fr={'suv':[(-.36,-.10,.44),(.52,.52,1.27),(1.37,1.37,2.02)],'short':[(-.36,-.10,.50),(.60,.60,1.50)],'truck':[(-.36,-.10,.44),(.52,.52,1.27)]}[body]
-        for i,(yb,yt,ye) in enumerate(fr):
-            z0,z1=1.255,1.80
-            panel(f'swr{i}',[side(s,yb-.02,z0-.02),side(s,ye+.02,z0-.02),side(s,ye+.02,z1+.02),side(s,yt-.02,z1+.02)],nsd(s),-.012,.017,BLACK,bev=.012)
-            panel(f'sw{i}',[side(s,yb+.012,z0+.012),side(s,ye-.012,z0+.012),side(s,ye-.012,z1-.012),side(s,yt+.012,z1-.012)],nsd(s),0,.010,GLASS,bev=.004)
-        # door gaps
-        for y in {'suv':(-.62,.48,1.32),'short':(-.62,.55),'truck':(-.62,.48,1.32)}[body]:
-            z0=.62 if y<1 or body=='truck' else .93
-            box('gap',s*W-.004,s*W+.0015,y-.004,y+.004,z0,1.185,BLACK)
-            hexa('gapu',[(s*(gx(1.21)-.01),y-.004,1.21),(s*(gx(1.21)+.0015),y-.004,1.21),(s*(gx(1.21)+.0015),y+.004,1.21),(s*(gx(1.21)-.01),y+.004,1.21),(s*(gx(1.87)-.01),y-.004,1.87),(s*(gx(1.87)+.0015),y-.004,1.87),(s*(gx(1.87)+.0015),y+.004,1.87),(s*(gx(1.87)-.01),y+.004,1.87)],BLACK) if y>0 else None
-        # belt crease, moulding strip
-        box('belt',s*W-.01,s*W+.010,-2.03,2.15+D,1.118,1.132,PAINT,bev=.005)
-        box('strip',s*W-.01,s*W+.022,-.88,AX[1]-.53,.885,.945,TRIM,bev=.008); box('strip3',s*W+.02,s*W+.026,-.87,AX[1]-.54,.908,.922,CHR,bev=.002)
-        box('strip2',s*W-.01,s*W+.022,1.98+D,2.16+D,.885,.945,TRIM,bev=.008)
-        for y in ((.40,) if body=='short' else (.33,1.17)):
-            box('hdl',s*W+.012,s*W+.04,y-.10,y+.09,1.055,1.085,PAINT,bev=.010); box('hdlb',s*W-.002,s*W+.004,y-.09,y+.05,1.035,1.10,BLACK,bev=.002)
-        for y in ((-.60,) if body=='short' else (-.60,.50)):
-            for z in (.72,1.09): lathe('hng',[(.0001,-.045),(.013,-.045),(.013,.045),(.0001,.045)],PAINT,axis='Z',n=20,loc=(s*(W+.012),y,z))
-        # sill / running board
-        box('sill',s*.80,s*.885,-.95,AX[1]-.48,.50,.60,PAINT,bev=.012)
-        box('step',s*.80,s*1.0,-.86,AX[1]-.53,.395,.445,TRIM,bev=.016); box('stept',s*.90,s*.985,-.80,AX[1]-.59,.443,.449,STEEL,bev=.002)
-        # mirror
-        box('mirA',s*.83,s*1.0,-.52,-.46,1.255,1.30,PAINT,bev=.012)
-        hexa('mir',[(s*.95,-.60,1.25),(s*1.16,-.555,1.255),(s*1.16,-.45,1.255),(s*.95,-.45,1.25),(s*.95,-.60,1.43),(s*1.14,-.555,1.42),(s*1.14,-.45,1.42),(s*.95,-.45,1.43)],PAINT,bev=.032,seg=5)
-        # indicator pods on wings
-        hexa('pod',[(s*.655,-1.98,1.13),(s*.815,-1.98,1.13),(s*.815,-1.70,1.14),(s*.655,-1.70,1.14),(s*.685,-1.92,1.215),(s*.79,-1.92,1.215),(s*.77,-1.76,1.205),(s*.70,-1.76,1.205)],AMB,bev=.016,seg=4)
-        # flares
-        for y in AX:
-            def arc(r,flat,n=28,ext=0):
-                p=[]
-                for i in range(n+1):
-                    t=math.pi*(-.03+1.06*i/n); c,q=math.cos(t),math.sin(t)
-                    k=1/max(abs(c)**5+abs(q)**5,1e-6)**(1/5) if flat else 1   # squircle for boxy arch
-                    k=1+(k-1)*.62 if flat else 1
-                    p.append((y+r*c*k,WR+r*q*k))
-                return p
-            out_=arc(.575,True); in_=arc(.485,False)
-            bm=bmesh.new(); x0,x1,xl=s*.70,s*.985,s*.955
-            n=len(out_); g=[[bm.verts.new((x,*p)) for p in q] for x,q in ((x0,out_),(xl,out_),(x1,[(a[0]*.62+b[0]*.38,a[1]*.62+b[1]*.38) for a,b in zip(out_,in_)]),(x1,in_),(x0,in_))]
-            for a,b in zip(g,g[1:]+g[:1]):
-                for i in range(n-1): bm.faces.new([a[i],a[i+1],b[i+1],b[i]])
-            for i in (0,n-1): bm.faces.new([q[i] for q in g])
-            obj('flare',bm,PAINT,bev=.012,seg=3)
-    # front face ------------------------------------------------
-    YF=-2.10
-    box('gfr',-.585,.585,YF-.035,YF+.04,.735,1.115,PAINT,bev=.02,seg=4)
-    box('gin',-.545,.545,YF-.040,YF-.02,.765,1.085,BLACK)
-    for i in range(4):
-        z=.80+i*.081
-        hexa('slat',[(-.54,YF-.075,z-.012),(.54,YF-.075,z-.012),(.54,YF-.03,z-.022),(-.54,YF-.03,z-.022),(-.54,YF-.068,z+.022),(.54,YF-.068,z+.022),(.54,YF-.03,z+.03),(-.54,YF-.03,z+.03)],PAINT,bev=.006)
-    for s in (-1,1):
-        lx=s*.725; lz=.945
-        lathe('hlb',[(.158,YF+.05),(.158,YF-.035),(.150,YF-.05),(.138,YF-.05),(.134,YF-.03),(.0001,YF-.03)],PAINT,axis='Y',loc=(lx,0,lz))
-        lathe('led',[(.130,YF-.030),(.130,YF-.050),(.110,YF-.050),(.110,YF-.030)],LED,axis='Y',loc=(lx,0,lz))
-        lathe('hli',[(.104,YF-.032),(.08,YF-.036),(.075,YF-.034),(.062,YF-.034),(.058,YF-.055),(.03,YF-.068),(.0001,YF-.072)],LENS,axis='Y',loc=(lx,0,lz),ang=60)
-        box('ledgap',lx-.14,lx+.14,YF-.056,YF-.028,lz-.007,lz+.007,BLACK)
-        # bumper side intakes
-    bump=prism('bump',[(-2.17,.36),(-2.27,.44),(-2.29,.66),(-2.24,.735),(-1.90,.735),(-1.90,.40)],-.965,.965,PAINT,bev=.062,seg=7)
-    for y in AX[:1]: cut(bump,cyl(y,.50,-1.2,1.2))
-    for x0,x1 in ((-.86,-.50),(.50,.86),(-.40,.40)):
-        h0,h1=(.455,.635) if abs(x0+x1)>.1 else (.44,.58)
-        cut(bump,box('ic',x0,x1,-2.5,-2.16,h0,h1,BLACK)); box('ib',x0-.01,x1+.01,-2.18,-2.15,h0-.01,h1+.01,BLACK)
-        for i in range(1,3): 
-            z=h0+(h1-h0)*i/3; box('is',x0,x1,-2.255,-2.19,z-.008,z+.008,PAINT,bev=.004)
-    box('blip',-.86,.86,-2.305,-2.25,.675,.715,PAINT,bev=.016,seg=4)
-    box('skid',-.55,.55,-2.20,-2.06,.325,.385,TRIM,bev=.014)
-    box('plate',-.26,.26,-2.315,-2.27,.565,.675,TRIM,bev=.006)
-    box('rbump',-.95,.95,2.10+D,2.34+D,.46,.72,PAINT,bev=.03)
-    for s in (-1,1):   # wipers
-        a=Vector(ws(s*.12-.15,1.30)); b=Vector(ws(s*.12+.42,1.40)); d=(b-a); 
-        hexa('wip',[a+Vector(v) for v in ((0,-.03,0),(d.x,d.y-.03,d.z),(d.x,d.y-.012,d.z),(0,-.012,0))]+[a+Vector(v)+Vector((0,-.004,.018)) for v in ((0,-.03,0),(d.x,d.y-.03,d.z),(d.x,d.y-.012,d.z),(0,-.012,0))],BLACK)
-    # wheels
-    WH=[]
-    def wheel(s,y,front):
-        e=bpy.data.objects.new('wh',None); COL.objects.link(e); e.parent=car; e.location=(s*.80,y,WR); WH.append((e,front)); 
-        r=WR; h=.145
-        tp=[(.275,-h+.01),(.30,-h),(.36,-h-.004),(.388,-h+.012),(.402,-h+.04),(.405,-.03),(.397,-.028),(.397,-.020),(.405,-.018),(.405,.018),(.397,.020),(.397,.028),(.405,.03),(.402,h-.04),(.388,h-.012),(.36,h+.004),(.30,h),(.275,h-.01)]
-        lathe('tire',tp,RUB,par=e,n=96,cap=False)
-        # sidewall tread blocks
-        bm=bmesh.new()
-        for i in range(64):
-            t=2*math.pi*i/64
-            for sx in (-1,1):
-                q=bmesh.ops.create_cube(bm,size=1); M=Matrix.Rotation(t,4,'X')@Matrix.Translation((sx*.108,0,.3995))@Matrix.Diagonal((.066,.026,.014,1)); bmesh.ops.transform(bm,matrix=M,verts=q['verts'])
-        obj('tread',bm,RUB,par=e,smooth=False)
-        f=s*h
-        lathe('barrel',[(.278,-f*.95),(.27,-f*.6),(.262,f*.2),(.268,f*.8),(.283,f*.93),(.292,f*.97),(.292,f*1.02),(.280,f*1.03),(.268,f*.86)],RIM,par=e,n=96,cap=False)
-        lathe('disc',[(.0001,-f*.1),(.19,-f*.1),(.19,f*.05),(.0001,f*.05)],STEEL,par=e); lathe('back',[(.0001,-f*.3),(.265,-f*.3),(.265,-f*.32),(.0001,-f*.33)],BLACK,par=e)
-        bm=bmesh.new()
-        for i in range(10):
-            for k in (-1,1):
-                t=2*math.pi*i/10
-                a0,a1=t+k*.055,t+k*.115; 
-                def P(rr,a,w,x): return Vector((x,rr*math.cos(a)-w*math.sin(a),rr*math.sin(a)+w*math.cos(a)))
-                w0,w1=.0085,.0065
-                v=[P(.055,a0,-w0,f*.55),P(.055,a0,w0,f*.55),P(.275,a1,w1,f*.62),P(.275,a1,-w1,f*.62),P(.055,a0,-w0*.6,f*.80),P(.055,a0,w0*.6,f*.80),P(.275,a1,w1*.6,f*.96),P(.275,a1,-w1*.6,f*.96)]
-                vs=[bm.verts.new(q) for q in v]
-                for q in ((0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)): bm.faces.new([vs[j] for j in q])
-        obj('spk',bm,RIM,par=e,bev=.003,seg=2)
-        lathe('hub',[(.0001,f*.5),(.078,f*.5),(.074,f*.76),(.045,f*.82),(.040,f*.86),(.0001,f*.87)],RIM,par=e)
-    for s in (-1,1):
-        for i,y in enumerate(AX): wheel(s,y,i==0)
-    # rear face
-    RY=2.18+D
-    for s in (-1,1):
-        box('tl',s*.70,s*.84,RY-.02,RY+.035,.80,1.06,TAIL,bev=.012); box('tlg',s*.69,s*.85,RY-.02,RY+.02,.79,1.07,BLACK,bev=.01)
-    if body!='truck':
-        box('rdoor',-.62,.62,RY-.03,RY+.02,.74,1.17,PAINT,bev=.02,seg=4)
-        lathe('spare',[(.0001,.21),(.30,.21),(.345,.19),(.36,.15),(.36,.0),(.0001,.0)],PAINT,axis='Y',loc=(0,RY+.02,1.03)); lathe('sparer',[(.362,.05),(.372,.05),(.372,.11),(.362,.11)],TRIM,axis='Y',loc=(0,RY+.02,1.03),cap=False)
-    else:
-        box('tgate',-.70,.70,RY-.03,RY+.03,.74,1.27,PAINT,bev=.02,seg=4); box('tgh',-.14,.14,RY+.02,RY+.045,1.09,1.15,TRIM,bev=.01)
-    rw=lambda x,z:(x*(gx(z)),yr(z),z)
-    panel('rwr',[rw(.80,1.29),rw(-.80,1.29),rw(-.78,1.84),rw(.78,1.84)],(0,zt-zb,.06),-.012,.018,BLACK); panel('rwg',[rw(.75,1.32),rw(-.75,1.32),rw(-.73,1.81),rw(.73,1.81)],(0,zt-zb,.06),0,.010,GLASS,bev=.004)
-    if body=='truck':
-        y0,y1=CR+.05,RY+.02
-        for s in (-1,1): box('bed',s*(W-.07),s*W,y0,y1,1.19,1.275,PAINT,bev=.018,seg=4); box('rail',s*(W-.06),s*(W-.012),y0+.04,y1-.04,1.272,1.292,TRIM,bev=.008)
-        box('bedf',-W+.05,W-.05,y0,y1-.04,1.19,1.212,BLACK)
-        for s in (-1,1): lathe('hoop',[(.0001,1.21),(.032,1.21),(.032,1.72),(.0001,1.72)],TRIM,axis='Z',loc=(s*.70,y0+.16,0)); hexa('hoopb',[(s*.70-.03,y0+.18,1.66),(s*.70+.03,y0+.18,1.66),(s*.70+.03,y0+.95,1.28),(s*.70-.03,y0+.95,1.28),(s*.70-.03,y0+.18,1.72),(s*.70+.03,y0+.18,1.72),(s*.70+.03,y0+1.02,1.28),(s*.70-.03,y0+1.02,1.28)],TRIM,bev=.012)
-        lathe('hoopt',[(.0001,-.73),(.032,-.73),(.032,.73),(.0001,.73)],TRIM,axis='X',loc=(0,y0+.16,1.70))
-    if rack:
-        r0,r1=-.05,CR-.18
-        for s in (-1,1):
-            box('rkr',s*.70-.018,s*.70+.018,r0,r1,2.04,2.075,TRIM,bev=.008)
-            for y in (r0+.12,(r0+r1)/2,r1-.12): box('rkf',s*.70-.015,s*.70+.015,y-.03,y+.03,1.95,2.05,TRIM,bev=.004)
-        n=max(4,int((r1-r0)/.24))
-        for i in range(n+1): y=r0+.02+(r1-r0-.04)*i/n; box('rks',-.70,.70,y-.02,y+.02,2.035,2.06,TRIM,bev=.004)
-        box('bar',-.56,.56,r0-.05,r0+.01,2.045,2.105,BLACK,bev=.01); box('barl',-.53,.53,r0-.056,r0-.048,2.055,2.095,LENS)
-    return root,WH
 # ---------- room ----------
 FLOOR=mat('floor',(.50,.49,.48),.10,0,.3)
 def floor_nodes():

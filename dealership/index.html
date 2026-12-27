@@ -1,24 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boxwell showroom</title>
-<meta name="claude:search" content="A demo website for a made-up four-wheel-drive dealership. Scrolling plays a showroom film: the lights come on, a car changes colour, drives up, is inspected and joins a line-up. Below it are filterable cars for sale with a payment calculator, trade-in estimate and test drive booking, plus an owner dashboard. Dark, cinematic, wide lettering.">
+<meta name="claude:search" content="A demo website for a made-up used car dealership. Scrolling plays a showroom film: the lights come on, three cars take turns, one drives up, is inspected and joins a line-up. Below it are filterable cars for sale with a payment calculator, trade-in estimate and test drive booking, plus an owner dashboard. Dark, cinematic, wide lettering.">
 <link rel="stylesheet" href="css/site.css"></head><body>
 <a class="skip" href="#cars">Skip to the cars</a>
 <header id="bar"><a class="logo" href="#top" data-go="0">Boxwell</a>
 <nav><a href="#cars">Cars</a><a href="#trade">Trade in</a><a href="#visit">Visit</a><button id="owner">Owner</button></nav>
 <button class="pill" data-drive>Book a test drive</button></header>
 
-<div id="track"><section id="stage"><canvas id="c" role="img" aria-label="A boxy off-roader in a dark showroom. As you scroll the lights come on, its paint changes from black to white to green, it drives up, the view walks round to its side, and it joins a line-up at sunset."></canvas><div class="shade"></div>
+<div id="track"><section id="stage"><canvas id="c" role="img" aria-label="A white Honda Civic in a dark showroom. As you scroll the lights come on, a silver Toyota Sienna and then a red Ford F-150 take its place, the truck drives up, the view walks round to its side, and all three line up at sunset."></canvas><div class="shade"></div>
 <ul id="rail"></ul>
-<div class="cap"><h1 class="w">Walk in.<br><span class="o">Drive out.</span></h1><p>Boxy, honest four-wheel drives. Scroll to turn the lights on.</p></div>
-<div class="cap r"><h2 class="w">Scroll to<br><span class="o">repaint it.</span></h2><p>Same car, three of our eight colors.</p><div id="swatches"></div></div>
+<div class="cap"><h1 class="w">Walk in.<br><span class="o">Drive out.</span></h1><p>Used cars, checked and priced. Scroll to turn the lights on.</p></div>
+<div class="cap r"><h2 class="w">Scroll to<br><span class="o">meet them.</span></h2><p>Three cars, ready to drive home.</p><div id="picks"></div></div>
 <div class="cap"><h2 class="w">Look <span class="o">closer.</span></h2><p>We want you to.</p></div>
 <div class="cap top"><h2 class="w">Nothing<br><span class="o">hidden.</span></h2><p>150 checks on every car. You read the report before you pay.</p></div>
-<div class="cap"><h2 class="w">Pick <span class="o">yours.</span></h2><p>Nine in the showroom. Every price is on the car.</p><a class="pill" href="#cars">See the cars</a></div>
-<div class="pin" data-x=".235" data-y=".70"><i></i><span><b>Tires</b>8/32 in tread left</span></div>
-<div class="pin" data-x=".45" data-y=".57"><i></i><span><b>Paint</b>Original, no filler</span></div>
-<div class="pin" data-x=".56" data-y=".69"><i></i><span><b>Underside</b>No rust found</span></div>
-<div class="pin far" data-x=".745" data-y=".69"><i></i><span><b>Brakes</b>82% left</span></div>
+<div class="cap"><h2 class="w">Pick <span class="o">yours.</span></h2><p>Three in the showroom. Every price is on the car.</p><a class="pill" href="#cars">See the cars</a></div>
+<div class="pin" data-x=".206" data-y=".69"><i></i><span><b>Tires</b>8/32 in tread left</span></div>
+<div class="pin" data-x=".49" data-y=".49"><i></i><span><b>Body</b>No filler found</span></div>
+<div class="pin" data-x=".57" data-y=".685"><i></i><span><b>Underside</b>Light rust, treated</span></div>
+<div class="pin far" data-x=".775" data-y=".685"><i></i><span><b>Brakes</b>82% left</span></div>
 </section></div>
 
 <main>
@@ -32,7 +32,7 @@
 <label class="chk"><input type="checkbox" id="saved"><span>Saved only</span></label>
 </form>
 <div id="grid"></div>
-<p class="fine">Monthly figures use $5,000 down over 60 months at a sample 8.9% APR, with sales tax and fees. The cars, prices and rates are made up for this demo.</p>
+<p class="fine">Monthly figures use $5,000 down over 60 months at a sample 8.9% APR, with sales tax and fees. Prices, miles and rates are made up for this demo.</p>
 </div></section>
 
 <section id="trade"><div class="wrap">
@@ -52,7 +52,7 @@
 <form id="qf"><h3>Ask us something</h3><label>Your question<textarea id="q-text" rows="3" required></textarea></label><div class="two"><label>Name<input id="q-name" autocomplete="name" required></label><label>Phone or email<input id="q-contact" required></label></div><button class="go">Send question</button><p class="fine" id="q-note">Demo: it goes to the owner view in this browser, nowhere else.</p></form>
 </div></section>
 </main>
-<footer><div class="wrap"><span class="logo">Boxwell</span><p>Demo website. The dealership, cars, prices and people are made up.</p><nav><a href="#cars">Cars</a><a href="#trade">Trade in</a><a href="#visit">Visit</a></nav><button id="owner2">Owner sign-in</button></div></footer>
+<footer><div class="wrap"><span class="logo">Boxwell</span><p>Demo website. The dealership, listings, prices and people are made up. Not affiliated with Honda, Ford or Toyota.</p><nav><a href="#cars">Cars</a><a href="#trade">Trade in</a><a href="#visit">Visit</a></nav><button id="owner2">Owner sign-in</button></div></footer>
 
 <dialog id="detail" aria-label="Car details"></dialog>
 

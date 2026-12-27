@@ -3,6 +3,7 @@
 let toastT; window.toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3400); };
 const bar = $('#bar'), solid = () => bar.classList.toggle('solid', scrollY > $('#track').offsetHeight - 90); addEventListener('scroll', solid, { passive: true }); solid();
 const shot = (id, n) => `img/stock-${id}-${n}.webp`;
+const VIEWS = ['front', 'side', 'rear', 'nose', 'headlight'];
 const LABEL = { sale: 'For sale', hold: 'On hold', sold: 'Sold' };
 
 /* ---------- list ---------- */
@@ -22,7 +23,7 @@ function list() {
   $('#count').textContent = `${show.length} of ${all.length} cars` + (Store.s.trade ? `, monthly figures include your ${usd(Store.s.trade)} trade-in` : '');
   $('#grid').innerHTML = show.map(c => {
     const p = [usd(c.price), usd(monthly(c)) + ' a month']; if (f.mode === 'month') p.reverse();
-    return `<article class="car ${c.status}" style="--acc:${PAINTS[c.paint].accent}"><a href="#${c.id}"><figure><img src="${shot(c.id, 1)}" alt="${PAINTS[c.paint].name} ${esc(title(c))}, front" loading="lazy"><img src="${shot(c.id, 2)}" alt="" loading="lazy">${c.status === 'sale' ? '' : `<span class="tagx">${LABEL[c.status]}</span>`}</figure><h3>${esc(title(c))} ${c.trim}</h3><span class="p">${p[0]}</span><small>${num(c.miles)} mi, ${c.fuel.toLowerCase()}, ${BODIES[c.body].toLowerCase()}</small><small>${p[1]}</small></a>${heart(c)}</article>`;
+    return `<article class="car ${c.status}" style="--acc:${c.accent}"><a href="#${c.id}"><figure><img src="${shot(c.id, 1)}" alt="${c.color} ${esc(title(c))}, front" loading="lazy"><img src="${shot(c.id, 2)}" alt="" loading="lazy">${c.status === 'sale' ? '' : `<span class="tagx">${LABEL[c.status]}</span>`}</figure><h3>${esc(title(c))} ${c.trim}</h3><span class="p">${p[0]}</span><small>${num(c.miles)} mi, ${c.fuel.toLowerCase()}, ${BODIES[c.body].toLowerCase()}</small><small>${p[1]}</small></a>${heart(c)}</article>`;
   }).join('') || `<div class="none"><b>No cars fit all of that.</b><br><button class="ghost" id="clear">Clear filters</button></div>`;
 }
 function clear() { f.body = ''; f.max = { price: 1e9, month: 1e9 }; $('#fuel').value = ''; $('#saved').checked = false; list(); }
@@ -39,11 +40,11 @@ function sums() {
   $('#k-fine').textContent = `${usd(m.total)} with ${usd(m.tax)} tax and ${usd(DEALER.docFee)} fee` + (Store.s.trade ? `, less your ${usd(Store.s.trade)} trade-in` : '') + `. You borrow ${usd(m.loan)}. Sample rates, not an offer of credit.`;
 }
 function detail(c) {
-  const fresh = !box.open || open !== c.id, at = fresh ? 0 : $('.shots').scrollLeft; open = c.id; box.style.setProperty('--acc', PAINTS[c.paint].accent);
+  const fresh = !box.open || open !== c.id, at = fresh ? 0 : $('.shots').scrollLeft; open = c.id; box.style.setProperty('--acc', c.accent);
   const max = Math.floor(c.price * .8 / 500) * 500, off = c.status !== 'sale';
   box.innerHTML = `<button class="x" data-close aria-label="Close">×</button>
-<div class="gal"><div><div class="shots" tabindex="0" aria-label="Photos">${['front', 'side', 'rear'].map((v, i) => `<img src="${shot(c.id, i + 1)}" alt="${esc(title(c))}, ${v}">`).join('')}</div><div class="arr"><button data-slide="-1" aria-label="Previous photo">←</button><button data-slide="1" aria-label="Next photo">→</button></div></div>
-<div class="info"><div><h3>On this car</h3><ul>${c.feats.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h3>The basics</h3><ul><li>${PAINTS[c.paint].name} paint</li><li>${c.owners === 1 ? 'One owner' : c.owners + ' owners'}</li><li>Tows ${num(c.tow)} lb</li><li>${c.seats} seats</li><li>Automatic</li></ul></div>
+<div class="gal"><div><div class="shots" tabindex="0" aria-label="Photos">${VIEWS.map((v, i) => `<img src="${shot(c.id, i + 1)}" alt="${esc(title(c))}, ${v}">`).join('')}</div><div class="arr"><button data-slide="-1" aria-label="Previous photo">←</button><button data-slide="1" aria-label="Next photo">→</button></div></div>
+<div class="info"><div><h3>On this car</h3><ul>${c.feats.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h3>The basics</h3><ul><li>${c.color}, ${c.drive.toLowerCase()}</li><li>${c.owners === 1 ? 'One owner' : c.owners + ' owners'}</li>${c.tow ? `<li>Tows up to ${num(c.tow)} lb</li>` : ''}<li>${c.seats} seats</li><li>Automatic</li></ul></div>
 <div class="rep"><b>${c.score}<small>/150</small></b><p><strong>Inspection checks passed.</strong> ${esc(c.note)}</p></div></div></div>
 <div class="buy"><h2 class="w">${esc(title(c))}</h2><p>${c.trim}, ${BODIES[c.body].toLowerCase()}</p><div class="big">${usd(c.price)}${off ? `<small>${LABEL[c.status]}${c.status === 'hold' ? '. You can still ask to be next in line.' : '.'}</small>` : ''}</div>
 <dl class="spec"><div><dt>Miles</dt><dd>${num(c.miles)}</dd></div><div><dt>Power</dt><dd>${c.power} hp</dd></div><div><dt>${c.fuel}</dt><dd>${c.economy}</dd></div></dl>
@@ -55,11 +56,11 @@ function detail(c) {
 }
 box.addEventListener('click', e => {
   const s = e.target.closest('[data-slide]'), h = e.target.closest('[data-hold]');
-  if (s) { const w = $('.shots'), n = Math.round(w.scrollLeft / w.clientWidth) + +s.dataset.slide; w.scrollTo({ left: (n + 3) % 3 * w.clientWidth, behavior: calm ? 'auto' : 'smooth' }); }
+  if (s) { const w = $('.shots'), n = Math.round(w.scrollLeft / w.clientWidth) + +s.dataset.slide; w.scrollTo({ left: (n + VIEWS.length) % VIEWS.length * w.clientWidth, behavior: calm ? 'auto' : 'smooth' }); }
   if (h) { const c = Store.car(h.dataset.hold); if (c.status === 'sale') drive(c.id, 'Hold'); else ask(c); }
 });
-function ask(c) { box.close(); $('#q-text').value = `Is the ${title(c)} ${c.trim} in ${PAINTS[c.paint].name} still on hold? I'd like to be next in line.`; $('#visit').scrollIntoView(); $('#q-name').focus({ preventScroll: true }); }
-/* each car has its own link, e.g. #f3-ember */
+function ask(c) { box.close(); $('#q-text').value = `Is the ${title(c)} ${c.trim} still on hold? I'd like to be next in line.`; $('#visit').scrollIntoView(); $('#q-name').focus({ preventScroll: true }); }
+/* each car has its own link, e.g. #f150 */
 const plain = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = 'cars'; } };
 const route = () => { const c = Store.car(location.hash.slice(1)); if (c) detail(c); else if (box.open) box.close(); };
 addEventListener('hashchange', route); box.addEventListener('close', () => { if (Store.car(location.hash.slice(1))) plain(); });
@@ -78,12 +79,12 @@ function slots() {
   if (pick.hour && (!all.includes(pick.hour) || taken(pick.hour, pick.day))) pick.hour = null;
   $('#d-days').innerHTML = days.map((d, i) => `<button type="button" data-day="${i}" aria-pressed="${pick.day === i}" class="${pick.day === i ? 'on' : ''}">${d.short}<small>${d.date}</small></button>`).join('');
   $('#d-hours').innerHTML = all.slice(0, 8).map(h => `<button type="button" data-hour="${h}" aria-pressed="${pick.hour === h}" class="${pick.hour === h ? 'on' : ''}" ${taken(h, pick.day) ? 'disabled' : ''}>${clock(h).replace(':00', '')}</button>`).join('');
-  const c = Store.car(pick.car); $('#d-pic').style.backgroundImage = `url(${shot(c.id, 1)})`; dr.style.setProperty('--acc', PAINTS[c.paint].accent);
+  const c = Store.car(pick.car); $('#d-pic').style.backgroundImage = `url(${shot(c.id, 1)})`; dr.style.setProperty('--acc', c.accent);
 }
 function drive(id, k = 'Test drive') {
   const cars = Store.cars().filter(c => c.status === 'sale'); if (!cars.length) return toast('Every car is on hold or sold right now');
   kind = k; days = nextDays(); pick.car = cars.some(c => c.id === id) ? id : cars[0].id; pick.day ??= null;
-  $('#d-car').innerHTML = cars.map(c => `<option value="${c.id}" ${c.id === pick.car ? 'selected' : ''}>${esc(title(c))} ${c.trim}, ${PAINTS[c.paint].name}</option>`).join('');
+  $('#d-car').innerHTML = cars.map(c => `<option value="${c.id}" ${c.id === pick.car ? 'selected' : ''}>${esc(title(c))} ${c.trim}</option>`).join('');
   const hold = k === 'Hold'; $('#df .w').textContent = hold ? 'Hold it for 48 hours' : 'Take it for a drive'; $('#df .go').textContent = hold ? 'Hold this car' : 'Book the drive'; $$('#df fieldset').forEach(x => x.hidden = hold);
   $('#df .fine').textContent = hold ? 'No deposit. Demo: nothing is sent.' : 'Bring a driving license. Demo: nothing is sent.'; dr.setAttribute('aria-label', $('#df .w').textContent);
   $('#d-err').textContent = ''; $('#df').hidden = false; $('#d-done').hidden = true; slots(); if (box.open) box.close(); dr.showModal();
@@ -99,7 +100,7 @@ $('#df').onsubmit = e => {
   Store.addLead({ n, contact: ph, kind, car: c.id, what: hold ? 'Held for 48 hours' : `${day.day}, ${day.date}, ${clock(pick.hour)}`, st: 'Booked', slot: hold ? '' : `${day.key} ${pick.hour}` });
   if (hold) Store.setCar(c.id, { status: 'hold' });
   $('#df').hidden = true; const d = $('#d-done'); d.hidden = false;
-  d.innerHTML = `<h2 class="w">${hold ? `It's yours to think about, ${first}.` : `See you ${day.day}, ${first}.`}</h2><p>${hold ? 'Nobody else can buy the' : `${clock(pick.hour)}, in the`} ${esc(title(c))} ${c.trim} in ${PAINTS[c.paint].name}.</p><p class="fine">Sample of the text a customer would get:</p><div class="sms">Hi ${first}, ${hold ? `the ${esc(title(c))} is on hold for you for 48 hours.` : `your ${esc(title(c))} will be warmed up for ${when}.`} Reply here with any questions. ${DEALER.name}</div><button class="go" data-close>Done</button>`;
+  d.innerHTML = `<h2 class="w">${hold ? `It's yours to think about, ${first}.` : `See you ${day.day}, ${first}.`}</h2><p>${hold ? 'Nobody else can buy the' : `${clock(pick.hour)}, in the`} ${esc(title(c))} ${c.trim}.</p><p class="fine">Sample of the text a customer would get:</p><div class="sms">Hi ${first}, ${hold ? `the ${esc(title(c))} is on hold for you for 48 hours.` : `your ${esc(title(c))} will be warmed up for ${when}.`} Reply here with any questions. ${DEALER.name}</div><button class="go" data-close>Done</button>`;
   pick.day = pick.hour = null; $('#d-name').value = $('#d-phone').value = '';
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-drive]'); if (b) drive(b.dataset.drive); });

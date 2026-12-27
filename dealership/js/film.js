@@ -7,7 +7,7 @@ let VW, VH, tall, dirty = true, cur = 0, last = -1, rest = true, focus = .5, box
 
 /* ---------- loading: stills first, then a coarse pass of every sequence, then the gaps ---------- */
 const file = (k, i) => k + String(i).padStart(2, '0');
-const small = Math.min(innerWidth, screen.width || 9999) < 760, queue = [['night', 'day-obsidian'], ['day-chalk', 'day-forest'], ['lineup']];
+const small = Math.min(innerWidth, screen.width || 9999) < 760, queue = [['night', 'day-civic'], ['day-sienna', 'day-f150'], ['lineup']];
 for (const every of small ? [6, 2] : [6, 2, 1]) for (const k in SEQ) queue.push(Array.from({ length: SEQ[k] }, (_, i) => i).filter(i => i % every === 0 || i === SEQ[k] - 1).map(i => file(k, i)));
 const todo = [...new Set(queue.flat())];
 function next() {
@@ -37,21 +37,22 @@ function frame(k, t) {
   if (rest && i < n - 1) i = Math.min(n - 1, Math.round(i / STEP[k]) * STEP[k]);
   for (let d = 0; d < n; d++) for (const j of [i - d, i + d]) if (pic[file(k, j)]) return still(file(k, j));   // nearest one that has arrived
 }
+const accent = id => CARS.find(c => c.id === id).accent, SUNSET = '#ff9d66';
 const rnd = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
-/* the new colour arrives behind a leaning tube of light */
-function repaint(from, to, p, now) {
+/* the next car arrives behind a leaning tube of light */
+function swap(from, to, p, now) {
   still('day-' + from); if (p <= 0) return; if (p >= 1) return still('day-' + to);
   const L = tall ? 0 : box.x, W = tall ? VW : box.w, lean = box.h * .16, x = L - lean + p * (W + 2 * lean), top = box.y, bot = box.y + box.h;
   g.save(); g.beginPath(); g.moveTo(L - lean * 3, top); g.lineTo(x + lean / 2, top); g.lineTo(x - lean / 2, bot); g.lineTo(L - lean * 3, bot); g.clip(); still('day-' + to); g.restore();
   g.save(); g.beginPath(); g.rect(0, top, VW, box.h); g.clip(); g.globalCompositeOperation = 'screen'; g.translate(x, top + box.h / 2); g.rotate(Math.atan2(lean, box.h));
-  const glow = g.createLinearGradient(-W * .09, 0, W * .03, 0); glow.addColorStop(0, '#fff0'); glow.addColorStop(.72, PAINTS[to].accent + '66'); glow.addColorStop(1, '#fff0');
+  const glow = g.createLinearGradient(-W * .09, 0, W * .03, 0); glow.addColorStop(0, '#fff0'); glow.addColorStop(.72, accent(to) + '66'); glow.addColorStop(1, '#fff0');
   g.fillStyle = glow; g.fillRect(-W * .09, -box.h, W * .12, box.h * 2);
-  g.fillStyle = PAINTS[to].accent;
+  g.fillStyle = accent(to);
   for (let i = 0; i < 150; i++) {
     const age = (rnd(i) + now * .00035 * (.6 + rnd(i + 9))) % 1, y = (rnd(i + 40) - .5) * box.h * 1.1;
     g.globalAlpha = (1 - age) * .55; g.beginPath(); g.arc(-age * W * .075, y + age * box.h * .03, W * .0013 * (.4 + rnd(i + 7)), 0, 7); g.fill();
   }
-  g.globalAlpha = 1; g.shadowColor = PAINTS[to].accent; g.shadowBlur = W * .012; g.fillStyle = '#fff'; g.fillRect(-W * .0014, -box.h, W * .0028, box.h * 2);
+  g.globalAlpha = 1; g.shadowColor = accent(to); g.shadowBlur = W * .012; g.fillStyle = '#fff'; g.fillRect(-W * .0014, -box.h, W * .0028, box.h * 2);
   g.restore();
 }
 /* where a tall screen looks along the wide picture */
@@ -59,10 +60,10 @@ const along = (p, pts) => { for (let i = 1; i < pts.length; i++) if (p <= pts[i]
 const FOCUS = [[0, .47], [.45, .47], [.58, .5], [.70, .5], [.76, .28], [.815, .72], [.85, .5], [.89, .45], [.94, .2], [1, .82]];
 function draw(p, now) {
   g.fillStyle = '#07080a'; g.fillRect(0, 0, VW, VH); focus = along(p, FOCUS); place();
-  if (p < .10) { still('night'); still('day-obsidian', pic.night ? ease(seg(p, .02, .08)) : 1); }
-  else if (p < .27) repaint('obsidian', 'chalk', seg(p, .115, .24), now);
-  else if (p < .44) repaint('chalk', 'forest', seg(p, .28, .405), now);
-  else if (p < .60) p < .45 ? still('day-forest') : frame('a', seg(p, .45, .58));
+  if (p < .10) { still('night'); still('day-civic', pic.night ? ease(seg(p, .02, .08)) : 1); }
+  else if (p < .27) swap('civic', 'sienna', seg(p, .115, .24), now);
+  else if (p < .44) swap('sienna', 'f150', seg(p, .28, .405), now);
+  else if (p < .60) p < .45 ? still('day-f150') : frame('a', seg(p, .45, .58));
   else if (p < .845) frame('o', seg(p, .61, .77));
   else if (p < .875) { const t = seg(p, .845, .875); frame(t < .5 ? 'o' : 'l', t < .5 ? 1 : 0); g.globalAlpha = 1 - Math.abs(t * 2 - 1); g.fillStyle = '#07080a'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
   else { frame('l', seg(p, .875, .97)); still('lineup', ease(seg(p, .965, .985))); }
@@ -73,15 +74,15 @@ function draw(p, now) {
 
 /* ---------- words on top ---------- */
 const caps = $$('.cap'), TIMES = [[-1, -.5, .07, .10], [.10, .13, .39, .43], [.53, .565, .60, .635], [.735, .765, .82, .845], [.90, .94, 2, 3]];
-const STOPS = [['Showroom', 0, 0], ['Paint', .33, .105], ['Up close', .585, .44], ['Inspection', .80, .66], ['Line-up', 1, .855]];
+const STOPS = [['Showroom', 0, 0], ['The cars', .33, .105], ['Up close', .585, .44], ['Inspection', .80, .66], ['Line-up', 1, .855]];
 $('#rail').innerHTML = STOPS.map(([n, go]) => `<li><button data-go="${go}">${n}</button></li>`).join('');
-$('#swatches').innerHTML = [['obsidian', .108], ['chalk', .26], ['forest', .425]].map(([k, go]) => `<button data-go="${go}" data-paint="${k}" style="--p:${PAINTS[k].hex}"><i></i>${PAINTS[k].name}</button>`).join('');
-const pins = $$('.pin'); let step = -1, paint = '';
+$('#picks').innerHTML = [['civic', .108], ['sienna', .26], ['f150', .425]].map(([k, go]) => `<button data-go="${go}" data-car="${k}">${CARS.find(c => c.id === k).short}</button>`).join('');
+const pins = $$('.pin'); let step = -1, shown = '';
 function words(p) {
   caps.forEach((c, i) => { const [a, b, d, e] = TIMES[i], o = Math.min(seg(p, a, b), 1 - seg(p, d, e)); c.style.opacity = o; c.style.visibility = o ? 'visible' : 'hidden'; c.style.transform = `translateY(${p < b ? (1 - seg(p, a, b)) * 46 : -seg(p, d, e) * 30}px)`; });
   const s = STOPS.findLastIndex(x => p >= x[2]); if (s !== step) { step = s; $$('#rail button').forEach((b, i) => b.classList.toggle('on', i === s)); }
-  const c = p < .18 ? 'obsidian' : p < .345 ? 'chalk' : p < .86 ? 'forest' : 'ember';
-  if (c !== paint) { paint = c; root.style.setProperty('--acc', PAINTS[c].accent); $$('#swatches button').forEach(b => b.classList.toggle('on', b.dataset.paint === c)); }
+  const c = p < .18 ? 'civic' : p < .345 ? 'sienna' : p < .86 ? 'f150' : 'all';
+  if (c !== shown) { shown = c; root.style.setProperty('--acc', c === 'all' ? SUNSET : accent(c)); $$('#picks button').forEach(b => b.classList.toggle('on', b.dataset.car === c)); }
   const d = cv.width / stage.clientWidth;
   pins.forEach((el, i) => {
     const o = seg(p, .765 + i * .008, .78 + i * .008) * (1 - seg(p, .825, .842)), x = (box.x + el.dataset.x * box.w) / d, y = (box.y + el.dataset.y * box.h) / d;

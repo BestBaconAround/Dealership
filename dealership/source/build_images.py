@@ -9,7 +9,7 @@ def webp(j):
 jobs=[(p,os.path.basename(p)[:-4],86) for n in ('night','day-*','lineup','stock-*') for p in glob.glob(f'{SRC}/{n}.png')]
 T=tempfile.mkdtemp()
 # sequence, first key frame, last key frame, frames per key (keep SEQ and STEP in js/film.js in step)
-for k,pre,post,step in (('a','day-forest',None,3),('o','a20',None,2),('l',None,'lineup',3)):
+for k,pre,post,step in (('a','day-f150',None,3),('o','a20',None,2),('l',None,'lineup',3)):
     keys=([f'{SRC}/{pre}.png'] if pre else [])+sorted(glob.glob(f'{SRC}/{k}[0-9][0-9].png'))+([f'{SRC}/{post}.png'] if post else [])
     if len(keys)<4 or not all(map(os.path.exists,keys)): print('skipping',k); continue
     d=f'{T}/{k}'; os.makedirs(d); keys=[keys[0],*keys,keys[-1]]       # pad: interpolation drops the ends

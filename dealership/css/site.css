@@ -1,6 +1,6 @@
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(../fonts/archivo.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(../fonts/inter.woff2) format('woff2')}
-/* the accent follows the paint of whatever car you are looking at */
+/* the accent follows whatever car you are looking at */
 @property --acc{syntax:'<color>';inherits:true;initial-value:#c4d2de}
 :root{color-scheme:dark;--ink:#f3f4f2;--dim:#a6abb0;--bg:#07080a;--card:#121418;--line:#ffffff1c;--wide:Archivo,"Arial Black",sans-serif;--sans:Inter,system-ui,sans-serif;transition:--acc .6s;scroll-padding-top:76px}
 *{box-sizing:border-box;min-width:0}
@@ -33,7 +33,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}.shade{position:absolute
 .cap .w{font-size:clamp(36px,5.6vw,108px)}.cap.top .w{font-size:clamp(34px,4.2vw,80px)}.cap p{margin:16px 0 0;font-size:clamp(16px,1.15vw,20px);max-width:34em}.cap.top p{max-width:19em}.cap .pill{margin-top:20px}
 .o{color:transparent;-webkit-text-stroke:clamp(1.3px,.11vw,2px) var(--acc)}
 #rail{position:absolute;z-index:3;right:clamp(18px,2.6vw,40px);top:50%;translate:0 -50%;list-style:none;margin:0;padding:0;font-size:13px}#rail button{display:flex;align-items:center;gap:10px;margin-left:auto;padding:7px 0;color:#ffffff85;text-shadow:0 0 8px #000}#rail button::after{content:"";width:8px;height:2px;background:currentColor;transition:width .3s}#rail .on{color:#fff;font-weight:650}#rail .on::after{width:26px;background:var(--acc)}
-#swatches{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}#swatches button{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px 0 9px;border-radius:99px;border:1px solid #ffffff38;background:#07080ab8;font-size:14px;font-weight:600}#swatches i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffffff8c,transparent 42%),var(--p);border:1px solid #ffffff4d}#swatches .on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+#picks{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}#picks button{height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff38;background:#07080ab8;font-size:14px;font-weight:650}#picks .on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .pin{position:absolute;z-index:2;left:0;top:0;opacity:0;visibility:hidden;font-size:14px;line-height:1.35;pointer-events:none}.pin i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px #07080a80}.pin i::after{content:"";position:absolute;left:6px;top:14px;width:1.5px;height:clamp(54px,12vh,120px);background:var(--acc)}.pin span{position:absolute;top:calc(clamp(54px,12vh,120px) + 4px);left:-1px;width:max-content;background:#07080ad1;padding:7px 12px;border-left:1.5px solid var(--acc)}.pin b{display:block}
 
 /* ---------- cars ---------- */
@@ -48,9 +48,9 @@ main>section{padding:clamp(64px,9vw,130px) 0}#cars{background:linear-gradient(#0
 .heart{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:#07080a99;display:grid;place-items:center}.heart svg{width:20px;fill:none;stroke:#fff;stroke-width:2}.heart[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc)}
 .none{grid-column:1/-1;padding:60px 0;text-align:center}.none button{margin-top:12px}#cars .fine{margin:34px 0 0;max-width:70ch}
 
-/* ---------- trade in: a full field of paint ---------- */
-#trade{background:#1d5a40;--acc:#c9f5dc}#trade .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(30px,6vw,100px);align-items:center}#trade .w{font-size:clamp(34px,5vw,76px)}#trade p{max-width:30em;font-size:18px;color:#e3f3ea}
-#tf{display:grid;grid-template-columns:1fr 1fr;gap:16px}#tf input,#tf select{background-color:#0f3b29;border-color:#ffffff40}#tf output,#tf .row{grid-column:1/-1}#t-out{display:block;padding-top:8px;font:800 clamp(30px,4.2vw,60px)/1.05 var(--wide);font-stretch:112%;font-variant-numeric:tabular-nums}#t-out small{display:block;margin-top:8px;font:15px var(--sans);color:#e3f3ea}
+/* ---------- trade in: a full field of the truck's red ---------- */
+#trade{background:#7d1217;--acc:#ffd9d2}#trade .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(30px,6vw,100px);align-items:center}#trade .w{font-size:clamp(34px,5vw,76px)}#trade p{max-width:30em;font-size:18px;color:#fbe6e3}
+#tf{display:grid;grid-template-columns:1fr 1fr;gap:16px}#tf input,#tf select{background-color:#4d090d;border-color:#ffffff40}#tf output,#tf .row{grid-column:1/-1}#t-out{display:block;padding-top:8px;font:800 clamp(30px,4.2vw,60px)/1.05 var(--wide);font-stretch:112%;font-variant-numeric:tabular-nums}#t-out small{display:block;margin-top:8px;font:15px var(--sans);color:#fbe6e3}
 
 /* ---------- visit ---------- */
 #visit{background:#0d0f12;--acc:#ff9d66}#visit .wrap{display:grid;grid-template-columns:1.2fr .9fr 1.2fr;gap:40px clamp(30px,5vw,80px)}#visit .w{font-size:clamp(32px,3.7vw,56px)}address{font-style:normal;margin-bottom:22px}#open::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff9d66;margin-right:9px}#open.yes::before{background:#7fe3a4}
@@ -84,7 +84,7 @@ dialog{border:0;padding:0;color:inherit;background:#121418;max-width:none;max-he
 
 @media(max-width:1180px){#filters{grid-template-columns:auto 1fr 1fr}.budget{grid-column:1/3}}
 @media(max-width:980px){#grid{grid-template-columns:1fr 1fr}#trade .wrap,#visit .wrap{grid-template-columns:1fr}#detail[open]{display:flex;flex-direction:column;overflow:auto}#detail .x{position:fixed}#detail .gal{display:contents}.shots,.buy,.info{flex:none;overflow-y:visible}.buy{order:1}.info{order:2}.arr{position:static;margin:-58px 14px 14px;position:relative;right:0;justify-content:end}#dash{grid-template-columns:1fr;align-content:start}aside{position:static;height:auto;flex-flow:row wrap;border:0;border-bottom:1px solid var(--line);padding:14px 16px}aside .logo{padding:0;flex:1 0 100%}#views{display:flex;order:3;flex:1 0 100%;margin:0}#views button{flex:1;gap:8px;justify-content:center}}
-@media(max-width:720px){#bar{grid-template-columns:1fr auto auto;gap:18px}nav{gap:18px}#owner,#bar nav a:nth-child(2),#bar nav a:nth-child(3),#rail{display:none}.cap,.cap.r,.cap.top{left:18px;right:18px;top:auto;bottom:7vh;text-align:left}.cap .w,.cap.top .w{font-size:min(11.2vw,62px)}#swatches{justify-content:flex-start;gap:6px}#swatches button{padding-right:12px}.pin{font-size:13px}.pin span{top:34px}.pin i::after{height:32px}.pin.far span{top:88px}.pin.far i::after{height:86px}
+@media(max-width:720px){#bar{grid-template-columns:1fr auto auto;gap:18px}nav{gap:18px}#owner,#bar nav a:nth-child(2),#bar nav a:nth-child(3),#rail{display:none}.cap,.cap.r,.cap.top{left:18px;right:18px;top:auto;bottom:7vh;text-align:left}.cap .w,.cap.top .w{font-size:min(11.2vw,62px)}#picks{justify-content:flex-start;gap:6px}.pin{font-size:13px}.pin span{top:34px}.pin i::after{height:32px}.pin.far span{top:88px}.pin.far i::after{height:86px}
 #filters{grid-template-columns:1fr 1fr}#body,.budget{grid-column:1/-1}#body button{padding:0 6px}.budget{grid-template-columns:1fr}#grid{grid-template-columns:1fr}.info,.spec{grid-template-columns:1fr 1fr}#detail{width:100vw;height:100dvh;border-radius:0}.buy{padding:24px 18px 30px}.info{padding:20px 18px}#tf .row>*{flex:1 1 100%}
 #o-body thead{display:none}#o-body tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:14px 0;border-top:1px solid var(--line)}#o-body td{border:0;padding:0}#o-body td img{width:100%}#o-body select,#o-body input{width:100%}}
 @media(max-width:380px){#bar nav{display:none}}
