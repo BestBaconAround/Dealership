@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boxwell showroom</title>
+<meta name="claude:search" content="A demo website for a made-up used car dealership. Scrolling plays a showroom film: the lights come on, three cars take turns, one drives up, is inspected and joins a line-up. Below it are filterable cars for sale with a payment calculator, trade-in estimate and test drive booking, plus an owner dashboard. Dark, cinematic, wide lettering.">
+<link rel="stylesheet" href="css/site.css"></head><body>
+<a class="skip" href="#cars">Skip to the cars</a>
+<header id="bar"><a class="logo" href="#top" data-go="0">Boxwell</a>
+<nav><a href="#cars">Cars</a><a href="#trade">Trade in</a><a href="#visit">Visit</a><button id="owner">Owner</button></nav>
+<button class="pill" data-drive>Book a test drive</button></header>
+
+<div id="track"><section id="stage"><canvas id="c" role="img" aria-label="A white Honda Civic in a dark showroom. As you scroll the lights come on, a silver Toyota Sienna and then a red Ford F-150 take its place, the truck drives up, the view walks round to its side, and all three line up at sunset."></canvas><div class="shade"></div>
+<ul id="rail"></ul>
+<div class="cap"><h1 class="w">Walk in.<br><span class="o">Drive out.</span></h1><p>Used cars, checked and priced. Scroll to turn the lights on.</p></div>
+<div class="cap r"><h2 class="w">Scroll to<br><span class="o">meet them.</span></h2><p>Three cars, ready to drive home.</p><div id="picks"></div></div>
+<div class="cap"><h2 class="w">Look <span class="o">closer.</span></h2><p>We want you to.</p></div>
+<div class="cap top"><h2 class="w">Nothing<br><span class="o">hidden.</span></h2><p>150 checks on every car. You read the report before you pay.</p></div>
+<div class="cap"><h2 class="w">Pick <span class="o">yours.</span></h2><p>Three in the showroom. Every price is on the car.</p><a class="pill" href="#cars">See the cars</a></div>
+<div class="pin" data-x=".206" data-y=".69"><i></i><span><b>Tires</b>8/32 in tread left</span></div>
+<div class="pin" data-x=".49" data-y=".49"><i></i><span><b>Body</b>No filler found</span></div>
+<div class="pin" data-x=".57" data-y=".685"><i></i><span><b>Underside</b>Light rust, treated</span></div>
+<div class="pin far" data-x=".775" data-y=".685"><i></i><span><b>Brakes</b>82% left</span></div>
+</section></div>
+
+<main>
+<section id="cars"><div class="wrap">
+<div class="head"><h2 class="w">In the showroom</h2><p id="count" role="status"></p></div>
+<form id="filters" onsubmit="return false">
+<div class="seg" id="body" role="group" aria-label="Body style"></div>
+<label>Fuel<select id="fuel"><option value="">Any</option><option>Gas</option><option>Hybrid</option><option>Electric</option></select></label>
+<label>Sort by<select id="sort"><option value="new">Newest</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="miles">Fewest miles</option></select></label>
+<div class="budget"><div class="seg two" role="group" aria-label="Show prices as"><button type="button" data-mode="price">Price</button><button type="button" data-mode="month">Monthly</button></div><label><span id="maxl"></span><input type="range" id="max"></label></div>
+<label class="chk"><input type="checkbox" id="saved"><span>Saved only</span></label>
+</form>
+<div id="grid"></div>
+<p class="fine">Monthly figures use $5,000 down over 60 months at a sample 8.9% APR, with sales tax and fees. Prices, miles and rates are made up for this demo.</p>
+</div></section>
+
+<section id="trade"><div class="wrap">
+<div><h2 class="w">Bring your old one.</h2><p>Tell us what you drive now. You get a range straight away, and it comes off the price of every car on this page.</p></div>
+<form id="tf">
+<label>Type<select id="t-body"><option value="30000">Sedan or hatchback</option><option value="41000" selected>SUV</option><option value="46000">Pickup</option><option value="37000">Van</option></select></label>
+<label>Year<select id="t-year"></select></label>
+<label>Miles<input id="t-miles" inputmode="numeric" value="61,000" autocomplete="off"></label>
+<label>Condition<select id="t-cond"><option value="1.06">Like new</option><option value="1" selected>Good</option><option value=".86">Some wear</option><option value=".62">Needs work</option></select></label>
+<output id="t-out" for="t-body t-year t-miles t-cond"></output>
+<div class="row"><button class="go" id="t-use" type="submit">Take it off the price</button><button class="ghost" type="button" id="t-send">Ask for a firm offer</button></div>
+</form></div></section>
+
+<section id="visit"><div class="wrap">
+<div><h2 class="w">Come and<br>kick a tire.</h2><p id="open"></p><address id="addr"></address><button class="pill" data-drive>Book a test drive</button></div>
+<table id="hours"><caption>Opening hours</caption><tbody></tbody></table>
+<form id="qf"><h3>Ask us something</h3><label>Your question<textarea id="q-text" rows="3" required></textarea></label><div class="two"><label>Name<input id="q-name" autocomplete="name" required></label><label>Phone or email<input id="q-contact" required></label></div><button class="go">Send question</button><p class="fine" id="q-note">Demo: it goes to the owner view in this browser, nowhere else.</p></form>
+</div></section>
+</main>
+<footer><div class="wrap"><span class="logo">Boxwell</span><p>Demo website. The dealership, listings, prices and people are made up. Not affiliated with Honda, Ford or Toyota.</p><nav><a href="#cars">Cars</a><a href="#trade">Trade in</a><a href="#visit">Visit</a></nav><button id="owner2">Owner sign-in</button></div></footer>
+
+<dialog id="detail" aria-label="Car details"></dialog>
+
+<dialog id="drive" aria-label="Book a test drive"><button class="x" data-close aria-label="Close">×</button>
+<form id="df" autocomplete="off"><h2 class="w">Take it for a drive</h2>
+<label>Car<select id="d-car"></select></label><div id="d-pic"></div>
+<fieldset><legend>Day</legend><div class="opts" id="d-days"></div></fieldset><fieldset><legend>Time</legend><div class="opts" id="d-hours"></div></fieldset>
+<div class="two"><label>Name<input id="d-name"></label><label>Phone<input id="d-phone" inputmode="tel" placeholder="(555) 000-0000"></label></div>
+<p class="err" id="d-err" role="alert"></p><button class="go">Book the drive</button><p class="fine">Bring a driving license. Demo: nothing is sent.</p></form>
+<div id="d-done" hidden></div></dialog>
+
+<div id="toast" role="status"></div>
+
+<div id="own" hidden>
+<form id="login"><span class="logo">Boxwell</span><h2 class="w">Owner sign-in</h2><p>Demo: any name and password work.</p><label>Username<input id="l-user" autocomplete="off"></label><label>Password<input id="l-pass" type="password" autocomplete="off"></label><button class="go">Sign in</button><button type="button" class="ghost" data-exit>Back to the site</button></form>
+<div id="dash" hidden><aside><span class="logo">Boxwell</span><div id="views"></div><button class="ghost" id="reset">Reset demo data</button><button class="ghost" data-exit>Back to the site</button></aside>
+<div id="desk"><div class="head"><h2 class="w" id="o-title"></h2><input id="o-search" type="search" placeholder="Search" aria-label="Search"></div><div id="stats"></div><div id="o-body"></div></div></div>
+</div>
+<dialog id="lead" aria-label="Lead"></dialog>
+
+<script src="js/data.js"></script><script src="js/film.js"></script><script src="js/shop.js"></script><script src="js/owner.js"></script>
+</body></html>
